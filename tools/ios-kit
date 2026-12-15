@@ -1,0 +1,56 @@
+#!/bin/bash
+# ios-kit — install or update the iOS agent team kit in an app folder.
+#
+#   ios-kit install [app folder] [--dry-run]   add the kit to an app (default: this folder)
+#   ios-kit update  [app folder] [--dry-run]   get the latest kit, then refresh agents, skills,
+#                                              hook and tools in the app (backups kept)
+#   ios-kit upgrade                            get the latest kit only
+#   ios-kit version                            which kit version is installed, and where
+#
+# Set up once with install.sh (see the kit's README). This wraps tools/install-kit.sh.
+set -euo pipefail
+
+# Find the kit folder, following the symlink on the PATH.
+src="${BASH_SOURCE[0]}"
+while [ -L "$src" ]; do
+  dir="$(cd -P "$(dirname "$src")" && pwd)"
+  src="$(readlink "$src")"
+  case "$src" in /*) ;; *) src="$dir/$src" ;; esac
+done
+KIT="$(cd -P "$(dirname "$src")/.." && pwd)"
+
+usage() { sed -n '2,10p' "$0" 2>/dev/null | sed 's/^# \{0,1\}//' || true; exit "${1:-0}"; }
+
+pull_kit() {
+  if [ ! -d "$KIT/.git" ]; then
+    echo "ios-kit: $KIT isn't a git clone, so it can't update itself. Using it as it is." >&2
+    return 0
+  fi
+  echo "Getting the latest kit…"
+  if ! git -C "$KIT" pull --ff-only -q; then
+    echo "ios-kit: couldn't update the kit (offline, or local changes in $KIT). Using the current version." >&2
+  fi
+}
+
+# Run install-kit.sh with the app folder defaulting to the current one.
+run_installer() {  # run_installer <extra flag or ""> <args…>
+  local extra="$1"; shift
+  local args=() has_dir=0 a
+  for a in "$@"; do
+    case "$a" in -*) ;; *) has_dir=1 ;; esac
+    args+=("$a")
+  done
+  [ "$has_dir" = 0 ] && args+=(".")
+  [ -n "$extra" ] && args+=("$extra")
+  exec "$KIT/tools/install-kit.sh" "${args[@]}"
+}
+
+cmd="${1:-help}"; [ "$#" -gt 0 ] && shift
+case "$cmd" in
+  install)            run_installer "" "$@" ;;
+  update)             pull_kit; run_installer "--update" "$@" ;;
+  upgrade|self-update) pull_kit; echo "Kit: $KIT ($(git -C "$KIT" log -1 --format='%h, %cd' --date=short 2>/dev/null || echo 'no git'))" ;;
+  version|-v|--version) echo "ios-kit $(git -C "$KIT" log -1 --format='%h (%cd)' --date=short 2>/dev/null || echo '(no git)') — $KIT" ;;
+  help|-h|--help)     usage 0 ;;
+  *)                  echo "ios-kit: unknown command '$cmd'" >&2; usage 1 ;;
+esac

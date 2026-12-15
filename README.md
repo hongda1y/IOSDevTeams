@@ -50,7 +50,9 @@ Building agents run **one at a time** because they share one build folder (see "
 | `.mcp.json` | Playwright browser, used by the design analyst for screenshots |
 | `tools/design/serve.sh` + `harness.html` | Serves a JSX/TSX/HTML design so it can be rendered |
 | `tools/design/side-by-side.swift` | Makes one labeled image of design vs. simulator screenshots for every screen (`--labels` for before/after or English/Khmer) |
-| `tools/install-kit.sh` | Copies the kit into an app folder (`--update` refreshes agents and skills later). Stays in the master kit |
+| `install.sh` | One-line setup per Mac: clones the kit to `~/.ios-kit` and adds the `ios-kit` command |
+| `tools/ios-kit` | `ios-kit install` / `update` / `upgrade` / `version` — wraps `install-kit.sh`. Stays in the kit |
+| `tools/install-kit.sh` | Copies the kit into an app folder (`--update` refreshes agents and skills later). Stays in the kit; maintainers can run it straight from a local copy |
 | `tools/qa/qa-cases.py` | Checks `Docs/QA/<feature>.md` and generates its CSV and `Docs/QA/Regression.*` |
 | `tools/crash/group-crashes.py` | Groups `.ips` / `.crash` logs by exception and first app frame, most frequent first |
 | `Screenshots/` (git-ignored) | Simulator screenshots and comparison images, `Screenshots/<feature>/<role>/` |
@@ -87,16 +89,21 @@ Subagents can't message each other. Each one writes its **full report** to
 
 ## Setup
 
-1. **Install the kit into your app.** Keep this folder as the master copy and never build an
-   app in it. Create the Xcode project wherever you keep code (or use an existing one), then:
+1. **Install the kit into your app.** Once per Mac, set up the `ios-kit` command (it clones the
+   kit to `~/.ios-kit` and links the command into `~/.local/bin`; run it again to update):
    ```bash
-   ~/Documents/IOSDevTeamsAgent/tools/install-kit.sh ~/Code/MyApp
+   curl -fsSL https://raw.githubusercontent.com/hongda1y/IOSDevTeams/main/install.sh | bash
+   ```
+   Then, in the app folder (new or existing Xcode project):
+   ```bash
+   cd ~/Code/MyApp && ios-kit install
    ```
    It copies `.claude/`, `.mcp.json`, `tools/`, `CLAUDE.md`, `Design/` and `Docs/` into the app,
    adds the kit's `.gitignore` lines, and never overwrites a file the app already has (it lists
-   those, e.g. an existing `CLAUDE.md`, for you to merge). `--dry-run` shows what it would do.
-   **Kit improved later?** `install-kit.sh ~/Code/MyApp --update` refreshes agents, skills, the
-   hook and tools (old copies go to `.claude/kit-backup/`). It never touches the app's
+   those, e.g. an existing `CLAUDE.md`, for you to merge). `ios-kit install --dry-run` shows what
+   it would do.
+   **Kit improved later?** `ios-kit update` (in the app folder) pulls the latest kit, then
+   refreshes agents, skills, the hook and tools (old copies go to `.claude/kit-backup/`). It never touches the app's
    `CLAUDE.md`, `ios-team.conf`, `settings.json`, `Design/` or `Docs/`.
 2. **Fill in `CLAUDE.md`** — app name, scheme, iOS version. If your folder layout differs from
    `App/` + `Core/` + `Extensions/`, update the ownership table, each agent's "Scope" section, and the `OWN_*`

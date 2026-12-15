@@ -157,6 +157,7 @@ Next steps
   3. Set scheme, simulator and OWN_* folders in .claude/ios-team.conf (agents can't edit it).
   4. Build and test once, set up git, then: /ios-feature design-src/app.jsx <Feature>
   Full guide: $KIT/Docs/TeamFlow.html (Set up the team)
+  Kit improved later? Run 'ios-kit update' in the app folder.
 EOF
 fi
 if [ "$MODE" = "update" ] && [ "${#UPDATED[@]}" -gt 0 ] && [ "$DRY" = 0 ]; then

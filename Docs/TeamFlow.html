@@ -352,15 +352,17 @@ footer { color: var(--muted); font-size: 14.5px; border-top: 1px solid var(--lin
         <li class="fl" id="step-1"><div class="dotcol"><span class="d">1</span></div><div class="body">
           <div class="who"><h3>Install the tools</h3><span class="tag">once per Mac</span></div>
           <p>Xcode 26, Claude Code, Python 3 and Chrome, then:</p>
-          <div class="cmd"><pre>brew install node gh &amp;&amp; npx playwright install chrome</pre><button class="copy" type="button">Copy</button></div></div></li>
+          <div class="cmd"><pre>brew install node gh &amp;&amp; npx playwright install chrome</pre><button class="copy" type="button">Copy</button></div>
+          <p>Then add the <code>ios-kit</code> command (run it again later to update the kit):</p>
+          <div class="cmd"><pre>curl -fsSL https://raw.githubusercontent.com/hongda1y/IOSDevTeams/main/install.sh | bash</pre><button class="copy" type="button">Copy</button></div></div></li>
         <li class="fl opt" id="step-2"><div class="dotcol"><span class="d">2</span></div><div class="body">
           <div class="who"><h3>Create the app</h3><span class="tag">new app only</span></div>
           <p>Xcode → New Project → App. Save it in e.g. <code>~/Code/Favorites</code>.</p>
           <p class="note">Big app? Use <code>tuist init</code> instead.</p></div></li>
         <li class="fl" id="step-3"><div class="dotcol"><span class="d">3</span></div><div class="body">
           <div class="who"><h3>Install the kit</h3></div>
-          <div class="cmd"><pre>~/Documents/IOSDevTeamsAgent/tools/install-kit.sh ~/Code/Favorites</pre><button class="copy" type="button">Copy</button></div>
-          <p class="note">Kit updated later? Run it again with <code>--update</code>.</p></div></li>
+          <div class="cmd"><pre>cd ~/Code/Favorites &amp;&amp; ios-kit install</pre><button class="copy" type="button">Copy</button></div>
+          <p class="note">Add <code>--dry-run</code> to preview. Kit updated later? Run <code>ios-kit update</code> in the app folder.</p></div></li>
         <li class="fl stop" id="step-4"><div class="dotcol"><span class="d">4</span></div><div class="body">
           <div class="who"><h3>Open it and onboard</h3></div>
           <div class="cmd"><pre>cd ~/Code/Favorites &amp;&amp; claude</pre><button class="copy" type="button">Copy</button></div>

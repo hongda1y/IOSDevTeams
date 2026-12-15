@@ -1,0 +1,38 @@
+{
+  "enabledMcpjsonServers": [
+    "playwright"
+  ],
+  "permissions": {
+    "allow": [
+      "Bash(xcodebuild *)",
+      "Bash(xcrun simctl *)",
+      "Bash(swift build *)",
+      "Bash(swift test *)",
+      "Bash(tools/design/serve.sh *)",
+      "Bash(./tools/design/serve.sh *)",
+      "mcp__playwright",
+      "Bash(tuist generate *)",
+      "Bash(tuist install)",
+      "Bash(tuist install *)"
+    ],
+    "deny": [
+      "Edit(.claude/hooks/**)",
+      "Edit(.claude/ios-team.conf)",
+      "Edit(.claude/settings.json)"
+    ]
+  },
+  "hooks": {
+    "SubagentStop": [
+      {
+        "matcher": "swiftui-developer|ios-data-engineer|ios-extensions-developer|ios-test-engineer",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/ios-test-gate.sh",
+            "timeout": 900
+          }
+        ]
+      }
+    ]
+  }
+}

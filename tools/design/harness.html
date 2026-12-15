@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Design harness</title>
+  <!-- react / react-dom are pinned here; any other bare import is rewritten to esm.sh below. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "react": "https://esm.sh/react@18.3.1",
+      "react/jsx-runtime": "https://esm.sh/react@18.3.1/jsx-runtime",
+      "react-dom": "https://esm.sh/react-dom@18.3.1?external=react",
+      "react-dom/client": "https://esm.sh/react-dom@18.3.1/client?external=react"
+    }
+  }
+  </script>
+  <script src="https://unpkg.com/@babel/standalone@7.26.2/babel.min.js"></script>
+  <script>
+    if (!new URLSearchParams(location.search).has('notw')) {
+      document.write('<script src="https://cdn.tailwindcss.com/3.4.16"><\/script>');
+    }
+  </script>
+  <style>
+    #harness-error { display:none; margin:16px; padding:12px; border:2px solid #d00; background:#fee;
+      color:#900; font:13px/1.4 ui-monospace, Menlo, monospace; white-space:pre-wrap; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <pre id="harness-error"></pre>
+  <script type="module">
+    const showError = (e) => {
+      const box = document.getElementById('harness-error');
+      box.style.display = 'block';
+      box.textContent += 'Harness error: ' + (e && (e.stack || e.message) || e) + '\n';
+    };
+    window.addEventListener('error', (ev) => showError(ev.error || ev.message));
+    window.addEventListener('unhandledrejection', (ev) => showError(ev.reason));
+
+    try {
+      const params = new URLSearchParams(location.search);
+      const file = params.get('src') || 'design.jsx';
+      const source = await (await fetch('./' + file)).text();
+      const isTS = file.endsWith('.tsx');
+
+      let code = Babel.transform(source, {
+        filename: file,
+        presets: [
+          ['react', { runtime: 'automatic' }],
+          ...(isTS ? [['typescript', { isTSX: true, allExtensions: true }]] : []),
+        ],
+      }).code;
+
+      // CSS imports can't load in the browser; drop them.
+      code = code.replace(/^\s*import\s+['"][^'"]+\.css['"];?\s*$/gm, '');
+      // Bare imports other than react/react-dom → esm.sh, sharing our single React instance.
+      code = code.replace(/(\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)(['"])([^'"./][^'"]*)\2/g, (m, pre, q, spec) => {
+        if (/^react(-dom)?(\/|$)/.test(spec)) return m;
+        return `${pre}${q}https://esm.sh/${spec}?external=react,react-dom${q}`;
+      });
+
+      const url = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
+      const mod = await import(url);
+      const root = document.getElementById('root');
+
+      // If the module didn't mount itself, mount its default export (or the first component export).
+      if (!root.hasChildNodes()) {
+        const App = mod.default || Object.values(mod).find((v) => typeof v === 'function');
+        if (!App) throw new Error('No default export found in ' + file + '. Export the root component as default.');
+        const React = await import('react');
+        const { createRoot } = await import('react-dom/client');
+        createRoot(root).render(React.createElement(App));
+      }
+    } catch (e) {
+      showError(e);
+    }
+  </script>
+</body>
+</html>

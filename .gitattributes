@@ -1,0 +1,2 @@
+# Append-only step log: when two branches both add rows, keep both sides (no merge conflict).
+Docs/Progress.md merge=union

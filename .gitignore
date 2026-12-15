@@ -1,0 +1,26 @@
+# Xcode
+DerivedData/
+.build/
+build/
+*.xcuserstate
+xcuserdata/
+*.xcresult
+
+# macOS
+.DS_Store
+
+# Secrets and signing — never commit
+.env
+.env.*
+*.p12
+*.p8
+*.cer
+*.mobileprovision
+
+# Claude agent team runtime files
+.claude/settings.local.json
+.claude/logs/
+.claude/.gate/
+Design/_harness/
+Screenshots/
+Design/_previous/

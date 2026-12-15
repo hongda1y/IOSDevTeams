@@ -1,0 +1,123 @@
+# CLAUDE.md — iOS project + subagent team
+
+> Fill in every `<…>` placeholder. **Every agent loads this file**, so it holds only what all of
+> them need. Elsewhere: main-session procedures (workflow, git, log, reports) →
+> `.claude/team/main-session.md`; folder rules → `.claude/rules/` (they load when an agent opens a
+> file in that folder); code templates → the `swiftui-patterns` and `core-patterns` skills.
+
+## Project
+- App: `<AppName>` — <one-line description>
+- Minimum iOS: `15.0` · Swift `<6>` · Xcode 26 — newer APIs only behind `if #available`
+- Scheme: `<AppName>` · Bundle ID: `<com.company.app>` · Simulator: `iPhone 17 Pro`
+- Devices: `iPhone + iPad` (`TARGETED_DEVICE_FAMILY` 1,2; change to `iPhone only` if it's 1) ·
+  iPad simulator: `iPad Pro 13-inch (M5)` — with iPad, every screen is checked on both
+- Languages: `<en>` (base) `<, km>` · Security level: `<standard | high (money, logins, personal data)>`
+- API spec: `<Docs/API/openapi.yaml | none yet — mock-first>` · Base URL: build setting
+  `API_BASE_URL` → Info.plist key `APIBaseURL` (empty = no backend yet; Debug uses mocks)
+- Git: base branch `<main>` · remote `origin` = `<https://github.com/org/app.git | none yet>` ·
+  PRs with `gh` (`<GitHub | none>`)
+- Project generator: `<none | Tuist>` · Test targets: unit `<AppName>Tests` (`Tests/`) · UI
+  `<AppName>UITests` (`UITests/`)
+
+## Build & test
+**One shared build folder** (Xcode's DerivedData): two builds at once fail with "database is
+locked", so **only one agent builds at a time**. No `-derivedDataPath`; don't build in Xcode while
+an agent builds. Tuist projects: add `-workspace <AppName>.xcworkspace` and run
+`tuist generate --no-open` after adding or removing files.
+- Build (app + tests): `xcodebuild -scheme <AppName> -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -quiet build-for-testing`
+- Warnings in your folder (the hook only checks errors; no output = none):
+  `xcodebuild -scheme <AppName> -destination 'platform=iOS Simulator,name=iPhone 17 Pro' build-for-testing 2>&1 | grep -E "^$PWD/<folder>[^:]*:[0-9]+:[0-9]+: warning:" | sort -u`
+- Test with counts: `xcodebuild -scheme <AppName> -destination 'platform=iOS Simulator,name=iPhone 17 Pro' test 2>&1 | grep -E "Test run with|Executed [0-9]+ tests|\*\* TEST"`
+- **Feature tests only** (during a feature and in fix rounds; the full suite runs once at the
+  end): list the suites, then pass each with `-only-testing:<target>/<name>` to the command above:
+  `grep -rhoE '(struct|class) [A-Za-z0-9_]+' Tests/<Feature> UITests/<Feature> | awk '{print $2}' | sort -u`
+- Run the app:
+  `APP_DIR=$(xcodebuild -scheme <AppName> -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -showBuildSettings 2>/dev/null | awk '/ BUILT_PRODUCTS_DIR /{print $3}')`
+  `xcrun simctl install booted "$APP_DIR/<AppName>.app" && xcrun simctl launch booted <bundle.id> -UseMockData YES`
+  Debug launch arguments: `-UseMockData YES` (sample data) · `-StartScreen <case>` (open one
+  screen; cases in `App/DebugLaunch.swift`) · `-MockScenario filled|empty|error|loading` ·
+  `-SimulateWidth 375` (narrow iPad window). Dark: `xcrun simctl ui booted appearance dark`.
+- iPad: `xcrun simctl boot "iPad Pro 13-inch (M5)"`, then the same commands with
+  `"iPad Pro 13-inch (M5)"` instead of `booted`. `simctl` can't rotate — UI tests cover landscape.
+- Screenshot: `xcrun simctl io booted screenshot Screenshots/<feature>/<role>/NN-<screen>.png` —
+  **never inside `App/`, `Core/`, `Extensions/`, `Tests/`, `UITests/`** (synchronized folders are
+  copied into the bundles).
+- Compare with the design:
+  `swift tools/design/side-by-side.swift Screenshots/<feature>/<role>/compare.png <name> Design/screens/<design>.png Screenshots/<feature>/<role>/<app>.png [<name> <design> <app> …]`
+  It writes 2 pairs per page (`compare-1.png`, `compare-2.png`, …) — open **every** page it prints.
+- When `swiftui-developer`, `ios-data-engineer`, `ios-extensions-developer` or
+  `ios-test-engineer` finishes, a hook builds and sends back compile errors in that agent's own
+  folders. Fix them — never edit `.claude/` to get around it (`.claude/logs/gate-latest.txt`).
+
+## Folder ownership
+Stay inside the folders your role owns; two agents never edit the same file. Need a change
+elsewhere? Put it under **Handoffs** in your report.
+
+| Folder | Owner |
+|---|---|
+| `Design/` | ui-design-analyst |
+| `Docs/Plans/` | ios-architect |
+| `Docs/API/` (backend spec) | the backend team — agents only read it |
+| `App/` — all Swift: entry / composition root, `Features/`, `Shared/`, `DesignSystem/` (not `*.xcstrings`) | swiftui-developer |
+| `Core/` — `Models`, `Networking`, `Persistence`, `Repositories`, `Mocks`, `Auth` | ios-data-engineer |
+| `Extensions/` — one folder per extension, `Extensions/Shared/` (not `*.xcstrings`) | ios-extensions-developer |
+| `Tests/`, `UITests/` | ios-test-engineer |
+| `Docs/QA/<feature>.md` (CSV and `Regression.*` are generated by `tools/qa/qa-cases.py`) | ios-qa-writer |
+| `Screenshots/<feature>/<role>/` (git-ignored) | each role, its own subfolder |
+| `Docs/Handoffs/<feature>/<nn>-<role>.md` (report files) | the role in the file name |
+| `Docs/Handoffs/<feature>.md`, `Docs/Progress.md`, `.gitattributes` | the main session (ios-debugger may append to the log) |
+| `Docs/Architecture.md`, `*.docc/`, `README.md`, `CHANGELOG.md`, `///` comments, `Docs/UserGuide/` | ios-docs-writer |
+| `Docs/Reports/`, `Docs/ReleaseNotes/` | ios-reporter |
+| `*.xcstrings`, `Docs/Localization/` | ios-localizer |
+| `Docs/AppStore/`, `PrivacyInfo.xcprivacy` | ios-release-manager (also `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION`) |
+| `Docs/Security/` | ios-security-auditor |
+| `*.xcodeproj/project.pbxproj`, `Package.swift`, Tuist manifests, targets, capabilities, `*.entitlements` | the main session only |
+| any Swift file, for a minimal bug fix + regression test | ios-debugger (runs alone) |
+| `CLAUDE.md`, `.claude/rules/` paths, agent "Scope" paths | ios-project-onboarder (setup only) |
+| git: branches, commits, tags, push, PRs | the main session only — subagents only read (`status`, `diff`, `log`) |
+| read-only everywhere, except its own report file | ios-reviewer |
+
+## Team
+The main session coordinates; subagents don't see the conversation — everything they need is in
+this file, their prompt, and the files the prompt names. Pipeline (`/ios-feature`): design →
+plan (user approves) → [QA cases] → data → UI → [extensions] → test → review → [docs]. Each
+step is logged in `Docs/Progress.md`; `/ios-status` shows where things stand.
+
+## Reports
+Every agent that changes files ends with a report (its own format if its file defines one).
+**When the prompt names a report file**, write the full report there and return **only** this
+summary (≤ 15 lines):
+```
+Status: done | done with issues | blocked — <one line>
+Counts: <files, screens, tests passed/failed, cases…>
+Handoffs: <role>: <file> — <what> (one line each) | None
+Bugs / open questions: <ID> <owner>: <one line> (one line each) | None
+Report: Docs/Handoffs/<feature>/<nn>-<role>.md
+```
+No report file named → return the full report. Default full format:
+```
+## Done            (what you built, 1 line each)
+## Files changed
+## Handoffs        (<role>: <file> — <what and why>, or "None")
+## Open questions  (or "None")
+```
+`ios-test-engineer` adds **Bugs found** (IDs B1, B2…), **Design differences** and **Accessibility**.
+Roles that compare with the design add a **Design check** table for every screen in
+`Design/SCREENS.md`: `| Screen | Checked | Match | Differences |` ("Checked: no" must be listed).
+
+## Conventions
+- SwiftUI only; MVVM with `@MainActor` view models that are `ObservableObject` with `@Published`
+  state, owned by views with `@StateObject` (`@Observable` needs iOS 17).
+- **iOS 15 minimum:** anything newer only inside `if #available` with a working iOS 15 fallback —
+  never raise the deployment target. Common ones: `NavigationStack`, `NavigationLink(value:)`,
+  `AnyLayout`, `ViewThatFits`, `Task.sleep(for:)`, `LocalizedStringResource` (16); `@Observable`,
+  `SwiftData`, `ContentUnavailableView`, `performAccessibilityAudit` (17). Persistence: Core Data.
+  Only an iOS 26 simulator is installed, so fallbacks are compile-checked — keep them simple.
+- async/await and Swift strict concurrency; no completion handlers in new code.
+- Data layer is swappable — `View → ViewModel → <Name>Repository` protocol, implemented by
+  `Live<Name>Repository` (→ `APIClient` → `HTTPAPIClient`) and `Mock<Name>Repository`
+  (`Core/Mocks`, `#if DEBUG`); `App/AppDependencies.swift` picks one. Views and view models see
+  protocols and domain models only.
+- User-facing text is localizable (`Text("…")`, `LocalizedStringKey`, `String(localized:)`).
+- No force unwraps or `try!` outside tests. No new third-party dependencies without the user's
+  approval.

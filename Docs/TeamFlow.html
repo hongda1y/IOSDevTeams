@@ -1,0 +1,592 @@
+<title>iOS Team Flow</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a handbook. Sticky section index on the left (top strip on phones), one reading column on the right.
+   Setup is the long, detailed part; everything else is short reference. */
+:root {
+  --bg: #F4F6F9; --surface: #FFFFFF; --ink: #131A23; --muted: #566273; --line: #D8DEE6; --soft: #EBEFF4;
+  --accent: #1F5FD1; --accent-soft: #E3ECFB;
+  --you: #9A5B00; --you-bg: #FBEFD9; --ok: #1E7A4C; --ok-bg: #E1F2E8; --gap: #B8392D; --gap-bg: #FAE5E2;
+  --f-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", sans-serif;
+  --f-body: "Source Sans 3", -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0F141B; --surface: #161D26; --ink: #E5EAF0; --muted: #9AA5B3; --line: #2A3441; --soft: #1C2430;
+  --accent: #7AA5FF; --accent-soft: #1A2740;
+  --you: #E6B456; --you-bg: #33270F; --ok: #5CC48F; --ok-bg: #14301F; --gap: #FF8377; --gap-bg: #3A1915;
+  color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --bg: #0F141B; --surface: #161D26; --ink: #E5EAF0; --muted: #9AA5B3; --line: #2A3441; --soft: #1C2430;
+  --accent: #7AA5FF; --accent-soft: #1A2740;
+  --you: #E6B456; --you-bg: #33270F; --ok: #5CC48F; --ok-bg: #14301F; --gap: #FF8377; --gap-bg: #3A1915;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 16.5px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 36px 72px;
+}
+h1, h2, h3, h4 { font-family: var(--f-display); margin: 0; line-height: 1.15; text-wrap: balance; }
+h1 { font-size: clamp(32px, 5.4vw, 48px); font-weight: 700; letter-spacing: -0.02em; }
+h2 { font-size: clamp(24px, 3.4vw, 30px); font-weight: 700; letter-spacing: -0.01em; }
+h3 { font-size: 19px; font-weight: 700; }
+h4 { font-size: 15px; font-weight: 700; }
+p { margin: 0; }
+a { color: var(--accent); }
+code { font-family: var(--f-mono); font-size: 0.84em; background: var(--soft); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.eyebrow { font: 600 12px var(--f-mono); letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); }
+.muted { color: var(--muted); }
+
+/* frame */
+.frame { max-width: 1160px; margin: 0 auto; display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 48px; }
+.index { position: sticky; top: 24px; align-self: start; display: grid; gap: 4px; font-size: 15px; }
+.index .eyebrow { margin-bottom: 6px; }
+.index a { color: var(--muted); text-decoration: none; padding: 5px 10px; border-radius: 6px; display: block; }
+.index a:hover { color: var(--ink); background: var(--soft); }
+.index a.on { color: var(--ink); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); font-weight: 600; }
+.index .sub { padding-left: 22px; font-size: 14px; }
+main { display: grid; gap: 72px; min-width: 0; max-width: 860px; }
+section { display: grid; gap: 20px; min-width: 0; scroll-margin-top: 20px; }
+.sec-head { display: grid; gap: 8px; }
+.sec-head p { color: var(--muted); max-width: 66ch; }
+@media (max-width: 900px) {
+  .frame { grid-template-columns: 1fr; gap: 28px; }
+  .index { position: static; display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding-bottom: 4px; }
+  .index .eyebrow, .index .sub { display: none; }
+  .index a { white-space: nowrap; border: 1px solid var(--line); background: var(--surface); }
+}
+
+/* header */
+header { display: grid; gap: 16px; }
+.lede { font-size: 18.5px; color: var(--muted); max-width: 62ch; }
+.facts { display: flex; flex-wrap: wrap; gap: 8px 26px; font-size: 15px; color: var(--muted); }
+.facts b { color: var(--ink); font-variant-numeric: tabular-nums; font-size: 17px; }
+
+/* how it works */
+.three { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 22px; }
+.three > div { display: grid; gap: 6px; align-content: start; border-top: 2px solid var(--ink); padding-top: 12px; }
+.three p { color: var(--muted); font-size: 15.5px; }
+
+/* team flow diagram */
+.dg { margin: 0; display: grid; gap: 12px; min-width: 0; }
+.dg .scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); padding: 12px; }
+.dg svg { display: block; width: 100%; min-width: 760px; height: auto; }
+.dg figcaption { color: var(--muted); font-size: 15px; max-width: 70ch; }
+.dg .bx { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
+.dg .bx.main { fill: var(--accent-soft); stroke: var(--accent); }
+.dg .bx.you { fill: var(--you-bg); stroke: var(--you); }
+.dg .bx.opt { stroke: var(--muted); stroke-dasharray: 5 4; }
+.dg .bx.chip { fill: var(--soft); }
+.dg text { fill: var(--ink); }
+.dg .t { font: 700 13.5px var(--f-display); }
+.dg .a { font: 600 10.5px var(--f-mono); }
+.dg .o { font: 10.5px var(--f-mono); fill: var(--muted); }
+.dg .n { font: 11px var(--f-body); fill: var(--muted); }
+.dg .ny { font: 600 11px var(--f-body); fill: var(--you); }
+.dg .nl { font: 600 11px var(--f-body); fill: var(--gap); }
+.dg .ey { font: 600 10.5px var(--f-mono); letter-spacing: 0.08em; fill: var(--muted); }
+.dg .ln { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+.dg .ln.loop { stroke: var(--gap); stroke-dasharray: 5 4; }
+.dg .ah { fill: var(--muted); } .dg .ah.loop { fill: var(--gap); }
+.dg .ck { fill: var(--you-bg); stroke: var(--you); stroke-width: 1.5; }
+.dg .ckt { font: 700 11px var(--f-body); fill: var(--you); }
+.legend i.m { border-radius: 3px; border-color: var(--accent); background: var(--accent-soft); }
+.legend i.y { border-radius: 3px; border-color: var(--you); background: var(--you-bg); }
+.legend i.a { border-radius: 3px; border-color: var(--line); background: var(--surface); }
+.legend i.d { border-radius: 3px; border-style: dashed; border-color: var(--muted); }
+.legend i.l { width: 18px; height: 0; border-radius: 0; border-width: 2px 0 0; border-style: dashed; border-color: var(--gap); }
+
+/* steps */
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.step { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 0 18px; padding: 18px 0; border-top: 1px solid var(--line); scroll-margin-top: 20px; }
+.num { font: 700 28px/1 var(--f-display); color: var(--accent); font-variant-numeric: tabular-nums; }
+.step-body { display: grid; gap: 12px; min-width: 0; }
+.step-head { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.step-head h3 { margin-right: 4px; }
+.step-body ul, .step-body ol { margin: 0; padding-left: 20px; display: grid; gap: 5px; max-width: 68ch; }
+.tag { font: 600 11.5px var(--f-mono); border-radius: 5px; padding: 2px 8px; background: var(--soft); color: var(--muted); white-space: nowrap; }
+@media (max-width: 560px) { .step { grid-template-columns: 1fr; gap: 10px; } .num { font-size: 26px; } }
+
+/* setup timeline */
+.flow.setup .body { gap: 8px; padding-bottom: 20px; }
+.flow.setup .who { align-items: center; }
+.flow.setup .body > p { color: var(--ink); }
+.flow.setup .body p.note { color: var(--muted); font-size: 14.5px; }
+
+/* troubleshooting */
+details.trouble { border-top: 1px solid var(--line); padding-top: 14px; display: grid; gap: 12px; }
+details.trouble summary { cursor: pointer; font: 700 17px var(--f-display); color: var(--ink); }
+details.trouble[open] summary { margin-bottom: 12px; }
+
+/* code */
+.cmd { position: relative; min-width: 0; }
+.cmd pre { margin: 0; background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 11px 80px 11px 13px; overflow-x: auto; font: 13.5px/1.6 var(--f-mono); color: var(--ink); }
+.cmd pre .c { color: var(--muted); }
+.copy { position: absolute; top: 7px; right: 7px; font: 600 12.5px var(--f-body); border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 6px; padding: 3px 10px; cursor: pointer; }
+.copy:hover { border-color: var(--accent); }
+
+/* tables */
+.tbl { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; padding: 10px 13px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 600 11px var(--f-mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); background: var(--soft); white-space: nowrap; }
+tbody tr:last-child td { border-bottom: none; }
+td.k { font: 13px var(--f-mono); white-space: nowrap; }
+td .sm { display: block; color: var(--muted); font-size: 14px; margin-top: 2px; }
+tr.group td { background: var(--soft); font: 600 11.5px var(--f-mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); padding-block: 7px; }
+.t-trouble { min-width: 680px; } .t-roster { min-width: 760px; } .t-cmds { min-width: 640px; }
+.yes { color: var(--you); font-weight: 600; }
+
+/* timeline */
+.flow { list-style: none; margin: 0; padding: 0; display: grid; }
+.fl { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 0 16px; position: relative; }
+.fl::before { content: ""; position: absolute; left: 31px; top: 0; bottom: 0; width: 2px; background: var(--line); }
+.fl:first-child::before { top: 18px; } .fl:last-child::before { bottom: calc(100% - 18px); }
+.fl .dotcol { display: flex; justify-content: center; padding-top: 6px; position: relative; z-index: 1; }
+.fl .d { min-width: 30px; height: 26px; padding: 0 6px; border-radius: 13px; display: grid; place-items: center; font: 700 12.5px var(--f-mono); background: var(--surface); border: 2px solid var(--accent); color: var(--accent); }
+.fl.stop .d { border-color: var(--you); color: var(--you); background: var(--you-bg); }
+.fl.opt .d { border-style: dashed; color: var(--muted); border-color: var(--muted); }
+.fl .body { padding: 4px 0 14px; display: grid; gap: 4px; min-width: 0; }
+.fl .who { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; }
+.fl .who b { font-family: var(--f-mono); font-size: 14.5px; font-weight: 600; }
+.fl .body p { color: var(--muted); font-size: 15.5px; max-width: 66ch; }
+.fl .out { font: 13px var(--f-mono); color: var(--ink); overflow-wrap: anywhere; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 7px; }
+.legend i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--accent); display: inline-block; }
+.legend i.s { border-color: var(--you); background: var(--you-bg); } .legend i.o { border-style: dashed; border-color: var(--muted); }
+
+/* git strip */
+.gitflow { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; }
+.gf { border-top: 2px solid var(--accent); padding-top: 10px; display: grid; gap: 4px; align-content: start; min-width: 0; }
+.gf.you { border-top-color: var(--you); }
+.gf p { color: var(--muted); font-size: 14.5px; }
+
+/* rules + gaps */
+.rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px 26px; }
+.rule { display: grid; gap: 4px; align-content: start; }
+.rule p { color: var(--muted); font-size: 15.5px; }
+.gaps { display: grid; gap: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.gp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 4px 20px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.gp:last-child { border-bottom: none; }
+.gp h4 { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.gp p { color: var(--muted); font-size: 15px; }
+.pill { font: 700 11.5px var(--f-body); border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+.pill.gap { background: var(--gap-bg); color: var(--gap); } .pill.part { background: var(--you-bg); color: var(--you); }
+@media (max-width: 620px) { .gp { grid-template-columns: 1fr; } }
+footer { color: var(--muted); font-size: 14.5px; border-top: 1px solid var(--line); padding-top: 16px; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+
+<div class="frame">
+  <nav class="index" aria-label="Sections">
+    <span class="eyebrow">On this page</span>
+    <a href="#how">How it works</a>
+    <a href="#setup">Set up the team</a>
+    <a class="sub" href="#trouble">Troubleshooting</a>
+    <a href="#feature">A feature, step by step</a>
+    <a href="#commands">Commands</a>
+    <a href="#git">Git and pull requests</a>
+    <a href="#large">Large apps</a>
+    <a href="#roster">The roster</a>
+    <a href="#rules">House rules</a>
+    <a href="#gaps">Not covered yet</a>
+  </nav>
+
+  <main>
+    <header>
+      <span class="eyebrow">Claude Code subagent kit · IOSDevTeamsAgent</span>
+      <h1>iOS Team Flow</h1>
+      <p class="lede">A team of Claude Code subagents that turns a JSX or HTML design into a tested SwiftUI app. This page explains how to set the team up for your app, how a feature moves through it, and who owns what.</p>
+      <div class="facts">
+        <span><b>15</b> agents</span><span><b>8</b> commands</span><span><b>1</b> build gate</span><span><b>1</b> build at a time</span>
+      </div>
+    </header>
+
+    <!-- ============ HOW ============ -->
+    <section id="how" aria-labelledby="how-h">
+      <div class="sec-head">
+        <h2 id="how-h">How it works</h2>
+        <p>Three ideas explain almost everything the team does.</p>
+      </div>
+      <div class="three">
+        <div><h3>You talk to one session</h3><p>The Claude Code session you type in is the <b>main session</b>. It runs the commands like <code>/ios-feature</code>, starts each agent with a full brief, and owns the Xcode project file and git.</p></div>
+        <div><h3>Each agent owns folders</h3><p>The data engineer writes only <code>Core/</code>, the SwiftUI developer only <code>App/</code>, the test engineer only <code>Tests/</code>. Two agents never edit the same file, so their work never collides.</p></div>
+        <div><h3>Everything comes back to you</h3><p>Agents can't talk to each other. Each ends with a report, and the main session passes every Handoff, bug and review finding to the right owner. Every step is logged and committed.</p></div>
+      </div>
+
+      <figure class="dg" id="flow-map">
+        <h3>Who does what, in order</h3>
+        <div class="legend"><span><i class="a"></i>Agent</span><span><i class="m"></i>Main session</span><span><i class="y"></i>You</span><span><i class="d"></i>Only when needed</span><span><i class="l"></i>Fix loop</span></div>
+        <div class="scroll">
+        <svg viewBox="0 0 1000 610" role="img" aria-label="The /ios-feature flow. You start it in the main session, which briefs each agent in turn: ui-design-analyst, then ios-architect after you answer design questions, then project setup by the main session after you approve the plan, then ios-data-engineer, swiftui-developer, ios-extensions-developer if planned, ios-test-engineer and ios-reviewer. Bugs and review findings go back to the owning agent and are re-tested up to 3 rounds. Then docs if asked, a report by the main session, and a push and pull request only on your yes. Six more agents run on demand.">
+          <defs>
+            <marker id="dg-ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path class="ah" d="M0,0 L8,4 L0,8 z"/></marker>
+            <marker id="dg-ahl" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path class="ah loop" d="M0,0 L8,4 L0,8 z"/></marker>
+          </defs>
+
+          <!-- top: you start the run in the main session -->
+          <rect class="bx you" x="20" y="20" width="180" height="56" rx="8"/>
+          <text class="t" x="32" y="44">You</text>
+          <text class="n" x="32" y="62">type one command</text>
+          <line class="ln" x1="200" y1="48" x2="298" y2="48" marker-end="url(#dg-ah)"/>
+          <text class="o" x="250" y="40" text-anchor="middle">/ios-feature</text>
+          <rect class="bx main" x="300" y="20" width="680" height="56" rx="8"/>
+          <text class="t" x="316" y="44">Main session</text>
+          <text class="n" x="316" y="62">briefs each agent · reads the build gate · passes every Handoff · commits each step</text>
+          <path class="ln" d="M340,76 V102 H110 V128" marker-end="url(#dg-ah)"/>
+          <text class="n" x="356" y="99">every agent gets a brief and reports back here; agents never talk to each other</text>
+          
+          <!-- row A: design → plan → setup → data -->
+          <rect class="bx" x="20" y="130" width="180" height="76" rx="8"/>
+          <text class="t" x="32" y="152">1  Design</text>
+          <text class="a" x="32" y="172">ui-design-analyst</text>
+          <text class="o" x="32" y="192">→ Design/screens</text>
+          <line class="ln" x1="200" y1="168" x2="278" y2="168" marker-end="url(#dg-ah)"/>
+          <circle class="ck" cx="240" cy="168" r="9"/><text class="ckt" x="240" y="172" text-anchor="middle">?</text>
+          <text class="ny" x="240" y="196" text-anchor="middle">you answer</text>
+          <rect class="bx" x="280" y="130" width="180" height="76" rx="8"/>
+          <text class="t" x="292" y="152">2  Plan</text>
+          <text class="a" x="292" y="172">ios-architect</text>
+          <text class="o" x="292" y="192">→ Docs/Plans</text>
+          <line class="ln" x1="460" y1="168" x2="538" y2="168" marker-end="url(#dg-ah)"/>
+          <circle class="ck" cx="500" cy="168" r="9"/><text class="ckt" x="500" y="172" text-anchor="middle">✓</text>
+          <text class="ny" x="500" y="196" text-anchor="middle">you approve</text>
+          <rect class="bx main" x="540" y="130" width="180" height="76" rx="8"/>
+          <text class="t" x="552" y="152">3  Project setup</text>
+          <text class="a" x="552" y="172">main session</text>
+          <text class="o" x="552" y="192">→ targets, packages</text>
+          <line class="ln" x1="720" y1="168" x2="798" y2="168" marker-end="url(#dg-ah)"/>
+          <rect class="bx" x="800" y="130" width="180" height="76" rx="8"/>
+          <text class="t" x="812" y="152">4  Data</text>
+          <text class="a" x="812" y="172">ios-data-engineer</text>
+          <text class="o" x="812" y="192">→ Core/ + mocks</text>
+          <line class="ln" x1="890" y1="206" x2="890" y2="280" marker-end="url(#dg-ah)"/>
+          
+          <!-- fix loop: test and review send work back to the owner -->
+          <path class="ln loop" d="M110,282 V246 H850 V280" marker-end="url(#dg-ahl)"/>
+          <line class="ln loop" x1="370" y1="282" x2="370" y2="246"/>
+          <line class="ln loop" x1="630" y1="246" x2="630" y2="280" marker-end="url(#dg-ahl)"/>
+          <text class="nl" x="500" y="238" text-anchor="middle">bugs and review findings go back to the owner · re-tested, up to 3 rounds</text>
+          
+          <!-- row B, right to left: UI → extensions → test → review -->
+          <rect class="bx" x="800" y="282" width="180" height="76" rx="8"/>
+          <text class="t" x="812" y="304">5  UI</text>
+          <text class="a" x="812" y="324">swiftui-developer</text>
+          <text class="o" x="812" y="344">→ App/</text>
+          <line class="ln" x1="800" y1="320" x2="722" y2="320" marker-end="url(#dg-ah)"/>
+          <rect class="bx opt" x="540" y="282" width="180" height="76" rx="8"/>
+          <text class="t" x="552" y="304">5b  Extensions</text>
+          <text class="a" x="552" y="324">ios-extensions-developer</text>
+          <text class="o" x="552" y="344">→ Extensions/</text>
+          <line class="ln" x1="540" y1="320" x2="462" y2="320" marker-end="url(#dg-ah)"/>
+          <rect class="bx" x="280" y="282" width="180" height="76" rx="8"/>
+          <text class="t" x="292" y="304">6  Test</text>
+          <text class="a" x="292" y="324">ios-test-engineer</text>
+          <text class="o" x="292" y="344">→ Tests/ UITests/</text>
+          <line class="ln" x1="280" y1="320" x2="202" y2="320" marker-end="url(#dg-ah)"/>
+          <rect class="bx" x="20" y="282" width="180" height="76" rx="8"/>
+          <text class="t" x="32" y="304">7  Review</text>
+          <text class="a" x="32" y="324">ios-reviewer</text>
+          <text class="o" x="32" y="344">read-only · own report</text>
+          <line class="ln" x1="110" y1="358" x2="110" y2="418" marker-end="url(#dg-ah)"/>
+          
+          <!-- row C: docs → report → you → PR -->
+          <rect class="bx opt" x="20" y="420" width="180" height="76" rx="8"/>
+          <text class="t" x="32" y="442">8  Docs</text>
+          <text class="a" x="32" y="462">ios-docs-writer</text>
+          <text class="o" x="32" y="482">dev docs · user guide</text>
+          <line class="ln" x1="200" y1="458" x2="278" y2="458" marker-end="url(#dg-ah)"/>
+          <rect class="bx main" x="280" y="420" width="180" height="76" rx="8"/>
+          <text class="t" x="292" y="442">9  Report</text>
+          <text class="a" x="292" y="462">main session</text>
+          <text class="o" x="292" y="482">full test suite once</text>
+          <line class="ln" x1="460" y1="458" x2="538" y2="458" marker-end="url(#dg-ah)"/>
+          <rect class="bx you" x="540" y="420" width="180" height="76" rx="8"/>
+          <text class="t" x="552" y="442">You</text>
+          <text class="n" x="552" y="462">"Push and open a PR?"</text>
+          <text class="n" x="552" y="480">no answer = nothing leaves</text>
+          <line class="ln" x1="720" y1="458" x2="798" y2="458" marker-end="url(#dg-ah)"/>
+          <text class="ny" x="760" y="450" text-anchor="middle">yes</text>
+          <rect class="bx" x="800" y="420" width="180" height="76" rx="8"/>
+          <text class="t" x="812" y="442">GitHub PR</text>
+          <text class="a" x="812" y="462">feature/&lt;name&gt;</text>
+          <text class="n" x="812" y="482">you review and merge</text>
+          
+          <!-- on-demand agents -->
+          <text class="ey" x="20" y="534">ON DEMAND · YOU ASK, THE MAIN SESSION RUNS ONE AT A TIME</text>
+          <rect class="bx chip" x="20.0" y="546" width="152" height="48" rx="7"/>
+          <text class="a" x="30.0" y="566">ios-project-onboarder</text><text class="n" x="30.0" y="584">once, before step 1</text>
+          <rect class="bx chip" x="181.6" y="546" width="152" height="48" rx="7"/>
+          <text class="a" x="191.6" y="566">ios-debugger</text><text class="n" x="191.6" y="584">/ios-fix</text>
+          <rect class="bx chip" x="343.2" y="546" width="152" height="48" rx="7"/>
+          <text class="a" x="353.2" y="566">ios-localizer</text><text class="n" x="353.2" y="584">/ios-localize</text>
+          <rect class="bx chip" x="504.8" y="546" width="152" height="48" rx="7"/>
+          <text class="a" x="514.8" y="566">ios-security-auditor</text><text class="n" x="514.8" y="584">before a release</text>
+          <rect class="bx chip" x="666.4" y="546" width="152" height="48" rx="7"/>
+          <text class="a" x="676.4" y="566">ios-release-manager</text><text class="n" x="676.4" y="584">App Store prep</text>
+          <rect class="bx chip" x="828.0" y="546" width="152" height="48" rx="7"/>
+          <text class="a" x="838.0" y="566">ios-reporter</text><text class="n" x="838.0" y="584">/ios-report</text>
+        </svg>
+        </div>
+        <figcaption>One <code>/ios-feature</code> run. Arrows are the order the main session starts each agent; amber marks the moments it waits for you. Building agents (steps 4 to 6) run one at a time. More detail on each step is in <a href="#feature">A feature, step by step</a>.</figcaption>
+      </figure>
+    </section>
+
+    <!-- ============ SETUP ============ -->
+    <section id="setup" aria-labelledby="setup-h">
+      <div class="sec-head">
+        <h2 id="setup-h">Set up the team</h2>
+        <p>Five steps, once per app.</p>
+      </div>
+
+      <div class="legend"><span><i></i>Run it</span><span><i class="s"></i>You paste or approve</span><span><i class="o"></i>Only for a new app</span></div>
+      <ol class="flow setup">
+        <li class="fl" id="step-1"><div class="dotcol"><span class="d">1</span></div><div class="body">
+          <div class="who"><h3>Install the tools</h3><span class="tag">once per Mac</span></div>
+          <p>Xcode 26, Claude Code, Python 3 and Chrome, then:</p>
+          <div class="cmd"><pre>brew install node gh &amp;&amp; npx playwright install chrome</pre><button class="copy" type="button">Copy</button></div></div></li>
+        <li class="fl opt" id="step-2"><div class="dotcol"><span class="d">2</span></div><div class="body">
+          <div class="who"><h3>Create the app</h3><span class="tag">new app only</span></div>
+          <p>Xcode → New Project → App. Save it in e.g. <code>~/Code/Favorites</code>.</p>
+          <p class="note">Big app? Use <code>tuist init</code> instead.</p></div></li>
+        <li class="fl" id="step-3"><div class="dotcol"><span class="d">3</span></div><div class="body">
+          <div class="who"><h3>Install the kit</h3></div>
+          <div class="cmd"><pre>~/Documents/IOSDevTeamsAgent/tools/install-kit.sh ~/Code/Favorites</pre><button class="copy" type="button">Copy</button></div>
+          <p class="note">Kit updated later? Run it again with <code>--update</code>.</p></div></li>
+        <li class="fl stop" id="step-4"><div class="dotcol"><span class="d">4</span></div><div class="body">
+          <div class="who"><h3>Open it and onboard</h3></div>
+          <div class="cmd"><pre>cd ~/Code/Favorites &amp;&amp; claude</pre><button class="copy" type="button">Copy</button></div>
+          <div class="cmd"><pre>Use ios-project-onboarder to set up the kit for this app.</pre><button class="copy" type="button">Copy</button></div>
+          <p class="note">Approve <code>playwright</code>. Paste the lines it prints into <code>.claude/ios-team.conf</code>.</p></div></li>
+        <li class="fl" id="step-5"><div class="dotcol"><span class="d">5</span></div><div class="body">
+          <div class="who"><h3>Build a feature</h3></div>
+          <div class="cmd"><pre>/ios-feature design-src/app.jsx Favorites</pre><button class="copy" type="button">Copy</button></div>
+          <p class="note">Want pull requests? Run <code>gh auth login</code> once. The team sets up git and asks before every push.</p></div></li>
+      </ol>
+
+      <details class="trouble" id="trouble">
+        <summary>Troubleshooting</summary>
+      <div class="tbl"><table class="t-trouble">
+        <thead><tr><th>You see</th><th>Why</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr><td>"database is locked" during a build</td><td>Two builds ran at once in the shared build folder.</td><td>Let one finish. Don't build in Xcode while an agent builds, and run building agents one at a time.</td></tr>
+          <tr><td>Gate log says "config problem"</td><td>The scheme or simulator in <code>ios-team.conf</code> doesn't exist.</td><td>Compare with <code>xcodebuild -list</code> and <code>xcrun simctl list devices available</code>.</td></tr>
+          <tr><td>An agent keeps getting sent back</td><td>Compile errors in its own folders. After 3 tries it finishes with a warning.</td><td>Read <code>.claude/logs/gate-latest.txt</code> and send the errors to the owner.</td></tr>
+          <tr><td>"Failed to load the test bundle"</td><td>A test target has no test files.</td><td>Add one placeholder test file to that target.</td></tr>
+          <tr><td>"Multiple commands produce … Info.plist"</td><td>An Info.plist sits inside a synchronized folder and gets copied twice.</td><td>Add a membership exception for it in the target.</td></tr>
+          <tr><td>The design analyst can't open a browser</td><td>The <code>playwright</code> server wasn't approved, or Chrome is missing.</td><td>Approve it in the session and run <code>npx playwright install chrome</code>.</td></tr>
+          <tr><td>Screenshots end up inside the app</td><td>They were saved under <code>App/</code>, <code>Core/</code> or a test folder, which are synchronized.</td><td>Keep them in <code>Screenshots/&lt;feature&gt;/&lt;role&gt;/</code>.</td></tr>
+          <tr><td>The debugger finishes with no build check</td><td>The gate covers only the data, SwiftUI, extensions and test agents by default.</td><td>Add <code>|ios-debugger</code> to the matcher in <code>.claude/settings.json</code> and <code>OWN_ios_debugger="App/ Core/ Extensions/ Tests/ UITests/"</code> to <code>.claude/ios-team.conf</code>.</td></tr>
+          <tr><td>The gate warns "build fails, but not in its folders" when the errors are in that agent's folder</td><td>The app's code sits in a folder named like the project (<code>MyApp/MyApp/</code>), and the hook cuts error paths at the wrong folder.</td><td>In <code>.claude/hooks/ios-test-gate.sh</code>, cut at the first match: <code>perl -pe "s#^.*?/\Q$(basename "$REAL_ROOT")\E/##"</code> instead of the <code>sed</code> on line 117.</td></tr>
+          <tr><td>Gate says "tuist generate failed"</td><td>A Tuist manifest doesn't compile, or packages aren't fetched.</td><td>Run <code>tuist install &amp;&amp; tuist generate --no-open</code> and fix the manifest it names.</td></tr>
+          <tr><td>"Push?" fails or is skipped</td><td>No remote, or <code>gh</code> isn't logged in.</td><td><code>gh auth login</code>, then <code>gh repo create … --source . --remote origin</code>.</td></tr>
+        </tbody>
+      </table></div>
+      </details>
+    </section>
+
+    <!-- ============ FEATURE ============ -->
+    <section id="feature" aria-labelledby="feature-h">
+      <div class="sec-head">
+        <h2 id="feature-h">A feature, step by step</h2>
+        <p>What <code>/ios-feature</code> does. Every step is logged and committed.</p>
+      </div>
+      <div class="legend"><span><i></i>Agent</span><span><i class="s"></i>Waits for you</span><span><i class="o"></i>Only when needed</span></div>
+      <ol class="flow">
+        <li class="fl"><div class="dotcol"><span class="d">1</span></div><div class="body">
+          <div class="who"><h3>Design</h3><b>ui-design-analyst</b></div>
+          <p>Screenshots every screen → <code>Design/</code></p></div></li>
+        <li class="fl stop"><div class="dotcol"><span class="d">?</span></div><div class="body">
+          <div class="who"><h3>You answer questions</h3></div>
+          <p>Skipped with <code>auto</code></p></div></li>
+        <li class="fl"><div class="dotcol"><span class="d">2</span></div><div class="body">
+          <div class="who"><h3>Plan</h3><b>ios-architect</b></div>
+          <p>Writes the plan → <code>Docs/Plans/</code></p></div></li>
+        <li class="fl stop"><div class="dotcol"><span class="d">✓</span></div><div class="body">
+          <div class="who"><h3>You approve the plan</h3></div>
+          <p>Skipped with <code>auto</code></p></div></li>
+        <li class="fl"><div class="dotcol"><span class="d">3</span></div><div class="body">
+          <div class="who"><h3>Setup</h3><b>main session</b></div>
+          <p>Adds targets and packages</p></div></li>
+        <li class="fl"><div class="dotcol"><span class="d">4</span></div><div class="body">
+          <div class="who"><h3>Data</h3><b>ios-data-engineer</b></div>
+          <p>Models, API, mocks → <code>Core/</code></p></div></li>
+        <li class="fl"><div class="dotcol"><span class="d">5</span></div><div class="body">
+          <div class="who"><h3>UI</h3><b>swiftui-developer</b></div>
+          <p>Screens → <code>App/</code></p></div></li>
+        <li class="fl opt"><div class="dotcol"><span class="d">5b</span></div><div class="body">
+          <div class="who"><h3>Extensions</h3><b>ios-extensions-developer</b></div>
+          <p>Widgets etc., if planned</p></div></li>
+        <li class="fl"><div class="dotcol"><span class="d">6</span></div><div class="body">
+          <div class="who"><h3>Test</h3><b>ios-test-engineer</b></div>
+          <p>Tests the feature; bugs go back to the owner</p></div></li>
+        <li class="fl"><div class="dotcol"><span class="d">7</span></div><div class="body">
+          <div class="who"><h3>Review</h3><b>ios-reviewer</b></div>
+          <p>Checks the changes, writes its report; fixes go back to the owner</p></div></li>
+        <li class="fl opt"><div class="dotcol"><span class="d">8</span></div><div class="body">
+          <div class="who"><h3>Docs</h3><b>ios-docs-writer (dev docs · user guide)</b></div>
+          <p>Only if you ask: dev docs, user guide or both</p></div></li>
+        <li class="fl stop"><div class="dotcol"><span class="d">9</span></div><div class="body">
+          <div class="who"><h3>Finish</h3><b>main session</b></div>
+          <p>Runs all tests, reports, asks "Push and open a PR?"</p></div></li>
+      </ol>
+      <p class="muted">Stopped halfway? Run the same command again to continue. <code>/ios-status</code> shows what's done and what's left.</p>
+    </section>
+
+    <!-- ============ COMMANDS ============ -->
+    <section id="commands" aria-labelledby="commands-h">
+      <div class="sec-head">
+        <h2 id="commands-h">Commands</h2>
+        <p>The commands run agents with fixed steps and log every step; <code>/ios-status</code> only reads that log. Any agent can also be started in plain words, like "Use ios-security-auditor to audit the app before release".</p>
+      </div>
+      <div class="tbl"><table class="t-cmds">
+        <thead><tr><th>Command</th><th>Use it when</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td class="k">/ios-feature</td><td>Building a feature from a design. Run it again to resume where it stopped.<span class="sm">Arguments: <code>auto</code> <code>push</code> <code>qa</code> <code>docs</code> <code>guide</code> <code>api=…</code> <code>restart</code></span></td><td><code>/ios-feature design-src/app.jsx Favorites</code></td></tr>
+          <tr><td class="k">/ios-status</td><td>You want to know what's done and what's left. One table per feature: each step done, failed, waiting or left, test counts, open Handoffs, branch and push state, and the command to continue. Reads files only, no agent, no build.</td><td><code>/ios-status</code><br><code>/ios-status Favorites</code></td></tr>
+          <tr><td class="k">/ios-fix</td><td>A bug, crash or failing test. Given a folder of crash logs, it groups them and fixes the most frequent first.</td><td><code>/ios-fix the app crashes when I tap Pay twice</code></td></tr>
+          <tr><td class="k">/ios-localize</td><td>Adding or updating languages. Translates, checks every screen, sends layout fixes to the SwiftUI developer.</td><td><code>/ios-localize km</code></td></tr>
+          <tr><td class="k">/ios-design-update</td><td>The design changed. Rebuilds only the screens that changed.</td><td><code>/ios-design-update design-src/app.jsx Favorites</code></td></tr>
+          <tr><td class="k">/ios-api-sync</td><td>The backend spec arrived for a feature built on mock data. Only <code>Core/</code> changes.</td><td><code>/ios-api-sync Docs/API/openapi.yaml</code></td></tr>
+          <tr><td class="k">/ios-qa</td><td>Your QA team needs manual test cases. Writes them as Markdown with a CSV for Excel or a test tool, marks which ones the automated tests cover, and keeps the release regression list. Never builds.</td><td><code>/ios-qa Favorites</code><br><code>/ios-qa release</code></td></tr>
+          <tr><td class="k">/ios-report</td><td>A progress report for any dates, or release notes for a version. Never builds.</td><td><code>/ios-report this week</code></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- ============ GIT ============ -->
+    <section id="git" aria-labelledby="git-h">
+      <div class="sec-head">
+        <h2 id="git-h">Git and pull requests</h2>
+        <p>The same five moments in every command run. Only the main session runs git; agents can read it but never commit. The full rules are in CLAUDE.md under "Version control".</p>
+      </div>
+      <div class="gitflow">
+        <div class="gf"><span class="eyebrow">Start</span><h4>Branch</h4><p><code>feature/favorites</code>, <code>fix/…</code>, <code>design/…</code>, <code>api/…</code>, <code>l10n/km</code>.</p></div>
+        <div class="gf"><span class="eyebrow">Each step</span><h4>Commit</h4><p>One commit per step, like <code>feat(favorites): data layer</code>. Secrets are left out.</p></div>
+        <div class="gf you"><span class="eyebrow">End</span><h4>You decide</h4><p>"Push and open a PR?" <code>push</code> answers yes ahead of time. <code>auto</code> never pushes.</p></div>
+        <div class="gf"><span class="eyebrow">On yes</span><h4>Push and PR</h4><p>Pushes the branch and opens a PR with the run's report. Never to <code>main</code>, never forced.</p></div>
+        <div class="gf you"><span class="eyebrow">After</span><h4>You merge</h4><p>Review on GitHub and merge yourself. Releases get a tag like <code>v1.2.0</code>.</p></div>
+      </div>
+    </section>
+
+    <!-- ============ LARGE ============ -->
+    <section id="large" aria-labelledby="large-h">
+      <div class="sec-head">
+        <h2 id="large-h">Large apps</h2>
+        <p>Same commands. These rules keep a big codebase fast and keep several developers from colliding.</p>
+      </div>
+      <div class="rules">
+        <div class="rule"><h4>Feature tests while building</h4><p>Agents run only <code>Tests/&lt;Feature&gt;/</code> and <code>UITests/&lt;Feature&gt;/</code>. The whole suite runs once, at the end, before the PR.</p></div>
+        <div class="rule"><h4>Review the branch, not the app</h4><p>The reviewer reads <code>git diff main...HEAD</code> and only the code it needs around it.</p></div>
+        <div class="rule"><h4>Big features come in parts</h4><p>Over ~6 screens or ~25 tasks, the architect writes an overview plus one plan per part. Each part is built, tested and reviewed before the next.</p></div>
+        <div class="rule"><h4>No log conflicts</h4><p><code>.gitattributes</code> merges <code>Docs/Progress.md</code> by keeping both sides' rows. Plans and Handoffs are one file per feature.</p></div>
+      </div>
+      <div class="gaps">
+        <div class="gp"><h4>Tuist <span class="pill part">big apps only</span></h4><p>For roughly 10+ modules, 1,000+ Swift files, builds over 5 minutes, or several developers. The main session edits <code>Project.swift</code> instead of <code>project.pbxproj</code>, and the build gate runs <code>tuist generate</code> before each check. The onboarder detects Tuist, and suggests it for a big app without it, but never migrates on its own.</p></div>
+      </div>
+    </section>
+
+    <!-- ============ ROSTER ============ -->
+    <section id="roster" aria-labelledby="roster-h">
+      <div class="sec-head">
+        <h2 id="roster-h">The roster</h2>
+        <p>15 agents. "Builds" means the agent uses the shared build folder, so it runs alone.</p>
+      </div>
+      <div class="tbl"><table class="t-roster">
+        <thead><tr><th>Agent</th><th>Job</th><th>Owns</th><th>Model</th><th>Builds</th></tr></thead>
+        <tbody>
+          <tr class="group"><td colspan="5">Feature pipeline · in order</td></tr>
+          <tr><td class="k">ui-design-analyst</td><td>Renders the design and captures every screen</td><td><code>Design/</code></td><td>Sonnet</td><td></td></tr>
+          <tr><td class="k">ios-architect</td><td>Plans modules, protocols, API contract and tasks</td><td><code>Docs/Plans/</code></td><td>Opus</td><td></td></tr>
+          <tr><td class="k">ios-data-engineer</td><td>Models, networking, storage, repositories, mocks</td><td><code>Core/</code></td><td>Opus</td><td class="yes">yes</td></tr>
+          <tr><td class="k">swiftui-developer</td><td>Screens, view models, design system</td><td><code>App/</code></td><td>Opus</td><td class="yes">yes</td></tr>
+          <tr><td class="k">ios-extensions-developer</td><td>Widgets, Live Activities, App Intents, extensions, following the SwiftUI patterns</td><td><code>Extensions/</code></td><td>Opus</td><td class="yes">yes</td></tr>
+          <tr><td class="k">ios-test-engineer</td><td>Unit and UI tests, design and accessibility checks</td><td><code>Tests/</code> <code>UITests/</code></td><td>Opus</td><td class="yes">yes</td></tr>
+          <tr><td class="k">ios-reviewer</td><td>Read-only senior review</td><td>its report file only</td><td>Opus</td><td></td></tr>
+          <tr class="group"><td colspan="5">Optional · only when asked</td></tr>
+          <tr><td class="k">ios-docs-writer</td><td>DocC, README, architecture notes, CHANGELOG; end-user guide with screenshots</td><td><code>Docs/Architecture.md</code> <code>Docs/UserGuide/</code></td><td>Sonnet</td><td></td></tr>
+          <tr><td class="k">ios-qa-writer</td><td>Manual QA test cases (Markdown + CSV) and the release regression list</td><td><code>Docs/QA/</code></td><td>Sonnet</td><td></td></tr>
+          <tr class="group"><td colspan="5">On demand</td></tr>
+          <tr><td class="k">ios-project-onboarder</td><td>Maps an existing app and fills CLAUDE.md</td><td><code>CLAUDE.md</code></td><td>Opus</td><td></td></tr>
+          <tr><td class="k">ios-debugger</td><td>Root cause, smallest fix, regression test</td><td>any Swift file</td><td>Opus</td><td class="yes">yes</td></tr>
+          <tr><td class="k">ios-localizer</td><td>Translations and per-language screen checks</td><td><code>*.xcstrings</code></td><td>Sonnet</td><td class="yes">yes</td></tr>
+          <tr><td class="k">ios-security-auditor</td><td>OWASP MASVS audit, read-only on code. Owns every security and Release-config check</td><td><code>Docs/Security/</code></td><td>Opus</td><td></td></tr>
+          <tr><td class="k">ios-release-manager</td><td>Version, privacy manifest, App Store text and screenshots. Uses the latest security audit instead of its own checks</td><td><code>Docs/AppStore/</code></td><td>Sonnet</td><td class="yes">yes</td></tr>
+          <tr><td class="k">ios-reporter</td><td>Progress reports and release notes</td><td><code>Docs/Reports/</code></td><td>Sonnet</td><td></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- ============ RULES ============ -->
+    <section id="rules" aria-labelledby="rules-h">
+      <div class="sec-head"><h2 id="rules-h">House rules</h2></div>
+      <div class="rules">
+        <div class="rule"><h4>One build at a time</h4><p>All agents share Xcode's build folder to save disk space. Two builds at once fail, so building agents take turns.</p></div>
+        <div class="rule"><h4>Reports go to files</h4><p>Every agent, the reviewer included, writes its full report to <code>Docs/Handoffs/&lt;feature&gt;/</code> and returns a short summary. The main session passes file paths, not copied text.</p></div>
+        <div class="rule"><h4>Stay in your folders</h4><p>Changes needed in someone else's folder go under Handoffs, and the main session passes every one on.</p></div>
+        <div class="rule"><h4>Protocols first, mocks in Debug</h4><p>Screens only see repository protocols. The app runs on sample data until the real API arrives, and only <code>Core/</code> changes then.</p></div>
+        <div class="rule"><h4>Everything is logged</h4><p>Every step adds a row to <code>Docs/Progress.md</code>. <code>/ios-status</code> reads it to show what's left, <code>/ios-feature</code> to resume, and <code>/ios-report</code> to write reports.</p></div>
+        <div class="rule"><h4>Nothing leaves without you</h4><p>No push without your yes. No upload to App Store Connect at all: you archive and upload in Xcode.</p></div>
+      </div>
+    </section>
+
+    <!-- ============ GAPS ============ -->
+    <section id="gaps" aria-labelledby="gaps-h">
+      <div class="sec-head">
+        <h2 id="gaps-h">Not covered yet</h2>
+        <p>Jobs an iOS app needs that no agent fully owns today, and the likely fix for each.</p>
+      </div>
+      <div class="gaps">
+        <div class="gp"><h4>Build and test on every push <span class="pill gap">no owner</span></h4><p>Add an <code>ios-ci-engineer</code> for GitHub Actions or Xcode Cloud. It could also upload to TestFlight with an App Store Connect API key.</p></div>
+        <div class="gp"><h4>Upload to TestFlight / App Store <span class="pill gap">manual</span></h4><p>You archive and upload in Xcode on purpose today. A CI setup could take it over.</p></div>
+        <div class="gp"><h4>Performance <span class="pill gap">no owner</span></h4><p>Nobody measures launch time, memory or scrolling. An <code>ios-performance-engineer</code> using Instruments would.</p></div>
+        <div class="gp"><h4>New Xcode and iOS versions <span class="pill gap">no owner</span></h4><p>Each September someone bumps the SDK and fixes deprecations. A yearly <code>ios-upgrade-engineer</code> run would cover it.</p></div>
+        <div class="gp"><h4>Translations for new screens <span class="pill part">partial</span></h4><p><code>/ios-localize</code> works, but it isn't part of <code>/ios-feature</code>, so run it before each release.</p></div>
+        <div class="gp"><h4>Crashes after release <span class="pill part">partial</span></h4><p>Export crash logs from Xcode Organizer or Crashlytics and give the folder to <code>/ios-fix</code>. Nothing pulls them automatically.</p></div>
+        <div class="gp"><h4>Figma or image-only designs <span class="pill gap">no owner</span></h4><p>The design analyst reads JSX, TSX and HTML only.</p></div>
+      </div>
+    </section>
+
+    <footer>Built from <code>.claude/agents/</code>, <code>.claude/skills/</code>, <code>CLAUDE.md</code> and <code>README.md</code> on 15 Dec 2026. Source: <code>Docs/TeamFlow.html</code>. Update it when you add or change an agent.</footer>
+  </main>
+</div>
+
+<script>
+/* copy buttons */
+document.querySelectorAll('.copy').forEach(btn => btn.addEventListener('click', () => {
+  const pre = btn.previousElementSibling;
+  const text = Array.from(pre.childNodes).filter(n => !(n.classList && n.classList.contains('c'))).map(n => n.textContent).join('').replace(/[ \t]+$/gm, '');
+  const done = () => { btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = 'Copy'; }, 1500); };
+  const fallback = () => { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = 'Press ⌘C'; };
+  try { navigator.clipboard.writeText(text).then(done, fallback); } catch (e) { fallback(); }
+}));
+
+/* links to #trouble open the collapsed table */
+const trouble = document.getElementById('trouble');
+const openTrouble = () => { if (location.hash === '#trouble' && trouble) trouble.open = true; };
+document.querySelectorAll('a[href="#trouble"]').forEach(a => a.addEventListener('click', () => { if (trouble) trouble.open = true; }));
+window.addEventListener('hashchange', openTrouble); openTrouble();
+
+/* highlight the section in view */
+const links = Array.from(document.querySelectorAll('.index a'));
+const targets = links.map(a => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+if ('IntersectionObserver' in window) {
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (!en.isIntersecting) return;
+      const id = en.target.id;
+      links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + id));
+    });
+  }, { rootMargin: '-15% 0px -75% 0px' });
+  targets.forEach(t => io.observe(t));
+}
+if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
+</script>

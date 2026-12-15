@@ -25,6 +25,8 @@ design.jsx / design.html
 /ios-design-update <design>    ← design changed: re-render, update the plan, build only what changed
 /ios-api-sync <spec>           ← backend spec arrived: pending endpoints → ready, tests from its examples
 /ios-qa <feature> | release    ← ios-qa-writer: manual test cases (Markdown + CSV), release regression list
+/ios-feedback <what went wrong> ← an agent did it wrong: app-only rule now, kit feedback for later
+ios-kit feedback               ← (terminal) send the app's kit feedback to the kit maintainer
 ```
 Building agents run **one at a time** because they share one build folder (see "One build").
 
@@ -40,6 +42,9 @@ Building agents run **one at a time** because they share one build folder (see "
 | `.claude/skills/ios-localize/SKILL.md` | `/ios-localize` — translate and check every screen per language, then layout fixes |
 | `.claude/skills/ios-design-update/SKILL.md` | `/ios-design-update` — changed design → list of changed screens → plan update → only the changed work |
 | `.claude/skills/ios-api-sync/SKILL.md` | `/ios-api-sync` — backend spec arrived for a mock-first feature → architect → data → test → review |
+| `.claude/skills/ios-feedback/SKILL.md` | `/ios-feedback` — record a miss: app-only rules → `.claude/rules/house-style.md`, kit-wide → `Docs/KitFeedback.md` |
+| `.claude/skills/kit-triage/SKILL.md` | `/kit-triage` — **master kit only** (never copied to apps): group sent feedback, propose and apply kit fixes |
+| `Docs/KitFeedback.md` | Per app: kit feedback waiting to be sent (`new`), sent (`sent #12`) or fixed (`done`) |
 | `.claude/skills/ios-qa/SKILL.md` | `/ios-qa` — manual QA cases for a feature, the release regression list, or a format check → `ios-qa-writer` |
 | `.claude/skills/swiftui-patterns/`, `core-patterns/` | Code templates for `App/` and `Core/`. Preloaded into the agents that write that code and the reviewer; the debugger loads them when a fix needs them |
 | `Docs/Progress.md` | Step log kept by the skills, read by `/ios-status`, resume and the reporter |
@@ -51,7 +56,7 @@ Building agents run **one at a time** because they share one build folder (see "
 | `tools/design/serve.sh` + `harness.html` | Serves a JSX/TSX/HTML design so it can be rendered |
 | `tools/design/side-by-side.swift` | Makes one labeled image of design vs. simulator screenshots for every screen (`--labels` for before/after or English/Khmer) |
 | `install.sh` | One-line setup per Mac: clones the kit to `~/.ios-kit` and adds the `ios-kit` command |
-| `tools/ios-kit` | `ios-kit install` / `update` / `upgrade` / `version` — wraps `install-kit.sh`. Stays in the kit |
+| `tools/ios-kit` | `ios-kit install` / `update` / `feedback` / `upgrade` / `version` — wraps `install-kit.sh` and `kit-feedback.py`. Stays in the kit |
 | `tools/install-kit.sh` | Copies the kit into an app folder (`--update` refreshes agents and skills later). Stays in the kit; maintainers can run it straight from a local copy |
 | `tools/qa/qa-cases.py` | Checks `Docs/QA/<feature>.md` and generates its CSV and `Docs/QA/Regression.*` |
 | `tools/crash/group-crashes.py` | Groups `.ips` / `.crash` logs by exception and first app frame, most frequent first |
@@ -263,6 +268,28 @@ The analyst keeps the old screens in `Design/_previous/`, re-renders, and writes
 image. The architect adds a "Design update" section to the plan with a **Change coverage** table
 (every changed screen → a task). You approve it, and then only the roles with tasks run (data → UI
 → test → review). The final report has one row per changed screen: task, done, matches design.
+
+## When an agent doesn't work your way (feedback loop)
+Agents follow the kit's templates. When your team works differently, or an agent misses a step,
+don't edit `.claude/agents/` or `.claude/skills/` in the app — `ios-kit update` overwrites them.
+```
+ App A / App B                                Master kit (this repo)
+ /ios-feedback "…"   → app-only: .claude/rules/house-style.md  (applied now, never sent)
+                     → kit-wide: Docs/KitFeedback.md  (new)
+ ios-kit feedback    → GitHub issues, label kit-feedback   →  /kit-triage: group, propose,
+                       (preview + confirm; entry → sent #n)     you approve, commit, push,
+                                                                close issues
+ ios-kit update      ← every app gets the fix  ←──────────────────────────┘
+```
+- **Who wins:** `CLAUDE.md` Conventions and `.claude/rules/house-style.md` override the pattern
+  skills and agent instructions; the reviewer doesn't flag code that follows a house rule.
+- **Where feedback goes:** issues on the kit's own repo by default. That repo is public, so
+  entries leave out client names, code and data, and `ios-kit feedback` warns and asks before
+  sending. Use `--repo owner/private-repo` (or `IOS_KIT_FEEDBACK_REPO`) for a private inbox, or
+  `--local <folder>` (`IOS_KIT_FEEDBACK_DIR`) for files; `--dry-run` previews.
+- **In the master kit:** `/kit-triage` reads the open feedback, sorts it into fix / house style /
+  already fixed / needs info / won't fix, and changes nothing until you approve. It asks before
+  pushing and closing issues.
 
 ## Tips for designers (JSX/HTML)
 - Put `data-screen="Login"` on each screen's root element — the analyst then captures every

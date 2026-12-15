@@ -11,6 +11,10 @@ names: `RepositoryError`, `MockScenario`, `SampleData`, `<Name>Repository`,
 `Live<Name>Repository(client:)`, `Mock<Name>Repository(scenario:)`, `HTTPAPIClient(configuration:)`.
 Every template compiles with a deployment target of **iOS 15.0**.
 
+**The project's own rules win.** Where `CLAUDE.md` Conventions or `.claude/rules/` (above all
+`house-style.md`) say something different from a template here, follow the project's rule
+and keep the rest of the template.
+
 Read the matching reference **before** writing that kind of code:
 
 | Writing… | Read |

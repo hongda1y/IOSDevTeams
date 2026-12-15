@@ -21,7 +21,8 @@ need it — that's why it isn't in `CLAUDE.md`, which every agent loads.
 **On demand:** `ios-project-onboarder` (once per existing project) · `ios-debugger` ·
 `ios-extensions-developer` · `ios-localizer` · `ios-release-manager` · `ios-security-auditor` ·
 `ios-reporter` · `ios-qa-writer`. Skills that run them with fixed steps: `/ios-fix`,
-`/ios-localize`, `/ios-design-update`, `/ios-api-sync`, `/ios-qa`, `/ios-report`, `/ios-status`.
+`/ios-localize`, `/ios-design-update`, `/ios-api-sync`, `/ios-qa`, `/ios-report`, `/ios-status`,
+`/ios-feedback`.
 
 **One build at a time.** Building agents share one build folder: never run two at once, and
 don't build yourself while one runs. Only `ui-design-analyst`, `ios-architect` and
@@ -65,6 +66,13 @@ check tables, launch arguments and bug lists. Instead:
 - **Yearly archive:** in the first run of a new year, move the previous year's rows to
   `Docs/Progress/<year>.md` (same header) and commit `chore: archive <year> progress log`. Rows
   of features that aren't `Feature complete` stay in `Docs/Progress.md`.
+
+## Feedback on the team
+When the user corrects an agent's work, or says an agent "always" or "never" does something,
+fix the work first, then offer once: "Log this with `/ios-feedback`?" It writes app-only rules
+to `.claude/rules/house-style.md` and kit-wide problems to `Docs/KitFeedback.md`, which
+`ios-kit feedback` sends to the kit maintainer. Never edit `.claude/agents/`, `.claude/skills/`
+or `.claude/hooks/` in an app to change behavior — `ios-kit update` overwrites them.
 
 ## Session boundaries
 Your context is the one that fills up; subagents start fresh every time. Keep runs short:

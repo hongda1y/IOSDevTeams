@@ -54,10 +54,11 @@ fi
 # Kit-only files stay in the master: its README, the Team Flow page, this script, logs.
 is_excluded() {
   case "$1" in
-    README.md|Docs/TeamFlow.html|tools/install-kit.sh|tools/ios-kit) return 0 ;;
+    README.md|Docs/TeamFlow.html|tools/install-kit.sh|tools/ios-kit|tools/kit-feedback.py) return 0 ;;
+    .claude/skills/kit-triage/*) return 0 ;;
     .claude/logs/*|.claude/.gate/*|.claude/settings.local.json|.claude/kit-backup/*) return 0 ;;
     Design/_harness/*|Design/_previous/*|Screenshots/*|patch/*) return 0 ;;
-    */.DS_Store|.DS_Store) return 0 ;;
+    */.DS_Store|.DS_Store|*/__pycache__/*|*.pyc) return 0 ;;
   esac
   return 1
 }

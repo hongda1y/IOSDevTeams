@@ -4,6 +4,8 @@
 #   ios-kit install [app folder] [--dry-run]   add the kit to an app (default: this folder)
 #   ios-kit update  [app folder] [--dry-run]   get the latest kit, then refresh agents, skills,
 #                                              hook and tools in the app (backups kept)
+#   ios-kit feedback [app folder] [--dry-run]  send the app's new Docs/KitFeedback.md entries
+#                                              to the kit maintainer (asks first)
 #   ios-kit upgrade                            get the latest kit only
 #   ios-kit version                            which kit version is installed, and where
 #
@@ -19,7 +21,7 @@ while [ -L "$src" ]; do
 done
 KIT="$(cd -P "$(dirname "$src")/.." && pwd)"
 
-usage() { sed -n '2,10p' "$0" 2>/dev/null | sed 's/^# \{0,1\}//' || true; exit "${1:-0}"; }
+usage() { sed -n '2,12p' "$0" 2>/dev/null | sed 's/^# \{0,1\}//' || true; exit "${1:-0}"; }
 
 pull_kit() {
   if [ ! -d "$KIT/.git" ]; then
@@ -49,6 +51,8 @@ cmd="${1:-help}"; [ "$#" -gt 0 ] && shift
 case "$cmd" in
   install)            run_installer "" "$@" ;;
   update)             pull_kit; run_installer "--update" "$@" ;;
+  feedback)           command -v python3 >/dev/null || { echo "ios-kit: python3 is required" >&2; exit 1; }
+                      exec python3 "$KIT/tools/kit-feedback.py" "$KIT" "$@" ;;
   upgrade|self-update) pull_kit; echo "Kit: $KIT ($(git -C "$KIT" log -1 --format='%h, %cd' --date=short 2>/dev/null || echo 'no git'))" ;;
   version|-v|--version) echo "ios-kit $(git -C "$KIT" log -1 --format='%h (%cd)' --date=short 2>/dev/null || echo '(no git)') — $KIT" ;;
   help|-h|--help)     usage 0 ;;

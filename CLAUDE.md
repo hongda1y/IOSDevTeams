@@ -66,6 +66,7 @@ elsewhere? Put it under **Handoffs** in your report.
 | `Screenshots/<feature>/<role>/` (git-ignored) | each role, its own subfolder |
 | `Docs/Handoffs/<feature>/<nn>-<role>.md` (report files) | the role in the file name |
 | `Docs/Handoffs/<feature>.md`, `Docs/Progress.md`, `.gitattributes` | the main session (ios-debugger may append to the log) |
+| `Docs/KitFeedback.md`, `.claude/rules/house-style.md`, CLAUDE.md Conventions | the main session, through `/ios-feedback` |
 | `Docs/Architecture.md`, `*.docc/`, `README.md`, `CHANGELOG.md`, `///` comments, `Docs/UserGuide/` | ios-docs-writer |
 | `Docs/Reports/`, `Docs/ReleaseNotes/` | ios-reporter |
 | `*.xcstrings`, `Docs/Localization/` | ios-localizer |
@@ -106,6 +107,8 @@ Roles that compare with the design add a **Design check** table for every screen
 `Design/SCREENS.md`: `| Screen | Checked | Match | Differences |` ("Checked: no" must be listed).
 
 ## Conventions
+This app's own rules live here and in `.claude/rules/house-style.md`; both override the
+pattern skills and the kit's agent instructions where they differ.
 - SwiftUI only; MVVM with `@MainActor` view models that are `ObservableObject` with `@Published`
   state, owned by views with `@StateObject` (`@Observable` needs iOS 17).
 - **iOS 15 minimum:** anything newer only inside `if #available` with a working iOS 15 fallback —

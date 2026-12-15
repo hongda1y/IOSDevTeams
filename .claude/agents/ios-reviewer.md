@@ -23,6 +23,9 @@ no report file named → return the full report instead.
   from this change".
 - A re-check after fixes: look only at the findings you're given and the files fixed for them.
 ## Checklist
+The project's own rules come first: `CLAUDE.md` Conventions and `.claude/rules/` (including
+`house-style.md`) override the pattern skills. Code that follows a house rule is correct — don't
+flag it as a deviation from a template.
 - **Correctness**: logic bugs, unhandled states, wrong navigation vs. `Design/SCREENS.md`.
 - **Concurrency**: `@MainActor` on UI state, `Sendable`, data races, tasks not cancelled.
 - **Memory**: retain cycles in closures/Tasks, large images held in memory.

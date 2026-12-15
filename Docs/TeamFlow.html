@@ -206,7 +206,7 @@ footer { color: var(--muted); font-size: 14.5px; border-top: 1px solid var(--lin
       <h1>iOS Team Flow</h1>
       <p class="lede">A team of Claude Code subagents that turns a JSX or HTML design into a tested SwiftUI app. This page explains how to set the team up for your app, how a feature moves through it, and who owns what.</p>
       <div class="facts">
-        <span><b>15</b> agents</span><span><b>8</b> commands</span><span><b>1</b> build gate</span><span><b>1</b> build at a time</span>
+        <span><b>15</b> agents</span><span><b>9</b> commands</span><span><b>1</b> build gate</span><span><b>1</b> build at a time</span>
       </div>
     </header>
 
@@ -459,6 +459,7 @@ footer { color: var(--muted); font-size: 14.5px; border-top: 1px solid var(--lin
           <tr><td class="k">/ios-design-update</td><td>The design changed. Rebuilds only the screens that changed.</td><td><code>/ios-design-update design-src/app.jsx Favorites</code></td></tr>
           <tr><td class="k">/ios-api-sync</td><td>The backend spec arrived for a feature built on mock data. Only <code>Core/</code> changes.</td><td><code>/ios-api-sync Docs/API/openapi.yaml</code></td></tr>
           <tr><td class="k">/ios-qa</td><td>Your QA team needs manual test cases. Writes them as Markdown with a CSV for Excel or a test tool, marks which ones the automated tests cover, and keeps the release regression list. Never builds.</td><td><code>/ios-qa Favorites</code><br><code>/ios-qa release</code></td></tr>
+          <tr><td class="k">/ios-feedback</td><td>An agent did something wrong or not your way. Rules for this app only go into <code>.claude/rules/house-style.md</code> right away; problems for the whole kit go into <code>Docs/KitFeedback.md</code>, and <code>ios-kit feedback</code> in a terminal sends them to the kit maintainer. In the master kit, <code>/kit-triage</code> turns them into fixes.</td><td><code>/ios-feedback test engineer skipped iPad</code><br><code>ios-kit feedback</code></td></tr>
           <tr><td class="k">/ios-report</td><td>A progress report for any dates, or release notes for a version. Never builds.</td><td><code>/ios-report this week</code></td></tr>
         </tbody>
       </table></div>

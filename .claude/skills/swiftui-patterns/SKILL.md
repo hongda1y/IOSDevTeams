@@ -10,6 +10,10 @@ feature, and keep the structure. Rules come from CLAUDE.md; this file shows the 
 The example feature is `Favorites` with a `FavoritesRepository` protocol from `Core/`.
 Every template compiles with a deployment target of **iOS 15.0**.
 
+**The project's own rules win.** Where `CLAUDE.md` Conventions or `.claude/rules/` (above all
+`house-style.md`) say something different from a template here, follow the project's rule
+and keep the rest of the template.
+
 Read the matching reference **before** writing that kind of code:
 
 | Writing… | Read |

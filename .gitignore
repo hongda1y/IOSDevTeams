@@ -9,6 +9,10 @@ xcuserdata/
 # macOS
 .DS_Store
 
+# Python
+__pycache__/
+*.pyc
+
 # Secrets and signing — never commit
 .env
 .env.*
